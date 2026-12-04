@@ -8,254 +8,477 @@
   <title>Hung Jury: A seat at the table</title>
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=5">
+  <script src="js/heat.js?v=4"></script>
   <style>
     body {
       min-height: 100svh; color: #fff;
       background:
-        radial-gradient(55% 45% at 88% 6%, rgba(255,77,28,.42), transparent 70%),
-        radial-gradient(50% 40% at 6% 100%, rgba(245,165,36,.18), transparent 70%),
+        radial-gradient(55% 45% at 88% 6%, rgba(255,77,28,.38), transparent 70%),
+        radial-gradient(50% 40% at 6% 100%, rgba(245,165,36,.16), transparent 70%),
         linear-gradient(180deg, #2a0609, var(--night) 60%);
     }
-    .shell { min-height: 100svh; display: flex; flex-direction: column; padding: 1.5rem 0 2rem; }
+    .shell { min-height: 100svh; display: flex; flex-direction: column; padding: 1.25rem 0 1.75rem; }
     .shell > .wrap { width: 100%; max-width: 40rem; }
     .top { display: flex; align-items: center; justify-content: space-between; }
-    .brand { font-weight: 800; font-stretch: 80%; font-size: 1.15rem; text-decoration: none; }
-    .count { font-weight: 700; font-stretch: 85%; font-size: .95rem; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
-    .bar { height: 3px; margin-top: 1rem; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .brand { font-weight: 800; font-stretch: 80%; font-size: 1.15rem; }
+    .step-no { font-weight: 750; font-stretch: 85%; font-size: .9rem; letter-spacing: .14em; color: rgba(255,255,255,.5); font-variant-numeric: tabular-nums; }
+    .bar { height: 3px; margin-top: .9rem; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
     .bar i { display: block; height: 100%; width: 0; background: var(--heat); transition: width .6s var(--ease); }
 
-    .stage { flex: 1; display: grid; align-items: center; padding: 3rem 1.5rem 2rem; }
+    form { flex: 1; display: flex; flex-direction: column; }
+    .stage { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 1.5rem 1.5rem .5rem; width: 100%; max-width: 40rem; margin: 0 auto; }
     .step { display: none; }
     .step.on { display: block; animation: rise .55s var(--ease) both; }
     .step.back { animation-name: fall; }
     @keyframes fall { from { opacity: 0; transform: translateY(-.25em); } to { opacity: 1; transform: none; } }
 
-    .kicker { margin: 0 0 1rem; font-weight: 750; font-stretch: 85%; font-size: .9rem; letter-spacing: .14em; text-transform: uppercase; color: var(--heat); }
+    /* the art on each step */
+    .art { position: relative; margin: 0 0 1.5rem; }
+    .art svg { max-height: 34svh; }
+    .art.tall { max-width: 13.5rem; margin: 0 auto 1.5rem; transform: rotate(1.5deg); }
+    .art.tall svg { max-height: 36svh; }
+    .art .lamp-sway { transform-box: view-box; transform-origin: 200px 0; animation: sway 6s ease-in-out infinite; }
+    @keyframes sway { 50% { transform: rotate(1.6deg); } }
+    .art .mote { animation: mote 9s linear infinite; }
+
+    .kicker { margin: 0 0 .7rem; font-weight: 750; font-stretch: 85%; font-size: .85rem; letter-spacing: .16em; text-transform: uppercase; color: var(--heat); }
     h1, h2 { margin: 0; font-weight: 850; font-stretch: 68%; line-height: .95; letter-spacing: -.01em; }
-    h1 { font-size: clamp(3.2rem, 14vw, 5.6rem); }
-    h2 { font-size: clamp(2.3rem, 9vw, 3.6rem); }
-    .lede { font-family: var(--serif); font-size: clamp(1.2rem, 4.4vw, 1.45rem); line-height: 1.4; color: rgba(255,255,255,.85); margin: 1.25rem 0 0; max-width: 30rem; }
-    .hint { font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: rgba(255,255,255,.6); margin: .9rem 0 0; }
-    .fine { margin: 1.75rem 0 0; font-size: .95rem; color: rgba(255,255,255,.55); }
+    h1 { font-size: clamp(2.7rem, 12vw, 4.8rem); }
+    h2 { font-size: clamp(2.1rem, 8.5vw, 3.3rem); }
+    .lede { font-family: var(--serif); font-size: clamp(1.15rem, 4.2vw, 1.4rem); line-height: 1.4; color: rgba(255,255,255,.85); margin: 1rem 0 0; max-width: 30rem; }
+    .hint { font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: rgba(255,255,255,.6); margin: .7rem 0 0; }
+    .fine { margin: 1.25rem 0 0; font-size: .95rem; color: rgba(255,255,255,.55); }
+    .opt { display: inline-block; margin-left: .5rem; padding: .25rem .6rem; border-radius: 99px; vertical-align: middle;
+      font-family: var(--sans); font-size: .72rem; font-weight: 750; letter-spacing: .12em; font-stretch: 90%;
+      color: rgba(255,255,255,.65); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
 
     .field {
-      display: block; width: 100%; margin-top: 2rem;
+      display: block; width: 100%; margin-top: 1.4rem;
       background: transparent; color: #fff; border: 0; border-bottom: 2px solid rgba(255,255,255,.35);
-      border-radius: 0; padding: .4rem 0 .6rem;
-      font-family: var(--serif); font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.3;
-      transition: border-color .25s var(--ease);
-      -moz-appearance: textfield;
+      border-radius: 0; padding: .35rem 0 .55rem;
+      font-family: var(--serif); font-size: clamp(1.4rem, 5.6vw, 1.85rem); line-height: 1.3;
+      transition: border-color .25s var(--ease); -moz-appearance: textfield;
     }
     .field::-webkit-outer-spin-button, .field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .field::placeholder { color: rgba(255,255,255,.28); }
     .field:focus { outline: none; border-color: var(--heat); }
-    textarea.field { resize: none; min-height: 7.5rem; font-size: clamp(1.2rem, 4.6vw, 1.4rem); }
+    textarea.field { resize: none; min-height: 5.5rem; font-size: clamp(1.15rem, 4.4vw, 1.35rem); }
     .field.bad { border-color: var(--ember); }
 
-    .pick { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 2rem; }
+    .pick { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1.25rem; }
     .pick button {
-      border: 0; cursor: pointer; border-radius: .9rem; padding: 1.3rem 1rem;
+      border: 0; cursor: pointer; border-radius: .9rem; padding: 1.1rem 1rem;
       background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18);
-      color: #fff; font-family: var(--sans); font-weight: 850; font-stretch: 70%; font-size: clamp(1.6rem, 6.5vw, 2.1rem);
+      color: #fff; font-family: var(--sans); font-weight: 850; font-stretch: 70%; font-size: clamp(1.5rem, 6vw, 2rem);
       transition: background .25s var(--ease), box-shadow .25s var(--ease), color .25s var(--ease), transform .2s var(--ease);
     }
     .pick button:hover { transform: translateY(-2px); }
-    .pick button[aria-pressed="true"] { background: var(--heat); color: var(--night); box-shadow: none; }
+    .pick button[data-v="Respected"][aria-pressed="true"] { background: var(--verdict); box-shadow: none; }
+    .pick button[data-v="Liked"][aria-pressed="true"] { background: var(--heat); color: var(--night); box-shadow: none; }
     .pick.bad button { box-shadow: inset 0 0 0 1.5px var(--ember); }
+    .art .glow-l, .art .glow-r { transition: opacity .6s var(--ease); }
+    .art.side-Respected .glow-r, .art.side-Liked .glow-l { opacity: .06 !important; animation: none !important; }
 
-    .err { min-height: 1.5em; margin: .9rem 0 0; font-weight: 650; font-stretch: 90%; color: #ff8a6b; }
+    .chip { margin-top: .9rem; border: 0; cursor: pointer; border-radius: 99px; padding: .55rem 1.1rem;
+      background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); color: rgba(255,255,255,.85);
+      font-family: var(--sans); font-weight: 700; font-stretch: 90%; font-size: .95rem; transition: background .2s var(--ease); }
+    .chip:hover { background: rgba(255,255,255,.14); }
+    .chip[aria-pressed="true"] { background: #fff; color: var(--night); }
 
-    .nav-row { display: flex; align-items: center; gap: 1rem; }
+    .err { min-height: 1.4em; margin: .75rem 0 0; font-weight: 650; font-stretch: 90%; color: #ff8a6b; }
+    .nav-row { display: flex; align-items: center; gap: .75rem; padding: 0 1.5rem; max-width: 40rem; margin: 0 auto; width: 100%; }
     .go { background: #fff; color: var(--night); padding: .95rem 2rem; font-size: 1.1rem; }
     .go:hover { box-shadow: 0 0 0 4px rgba(245,165,36,.45); }
     .go[disabled] { opacity: .55; pointer-events: none; }
-    .prev { background: transparent; color: rgba(255,255,255,.7); padding: .95rem .5rem; font-size: 1rem; font-weight: 700; }
-    .prev:hover { color: #fff; transform: none; }
-    .keys { margin-left: auto; font-size: .85rem; color: rgba(255,255,255,.4); }
-    @media (hover: none) { .keys { display: none; } }
+    .prev, .skip { background: transparent; color: rgba(255,255,255,.7); padding: .95rem .5rem; font-size: 1rem; font-weight: 700; }
+    .prev:hover, .skip:hover { color: #fff; transform: none; }
+    .skip { margin-left: auto; }
 
+    /* scene bits */
+    .art .chair-me { animation: me 2.4s ease-in-out infinite; }
+    @keyframes me { 50% { opacity: .45; } }
+    .art .beam, .art .pan { transition: transform 1s cubic-bezier(.3,1.5,.5,1); }
+    .art .lock { opacity: 0; transform: translateY(-40px); transition: opacity .3s, transform .6s cubic-bezier(.3,1.6,.5,1); }
+    .art.locked .lock { opacity: 1; transform: none; }
+    .art .candle { animation: flame 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes flame { 30% { transform: scaleY(1.15) skewX(4deg); } 60% { transform: scaleY(.9) skewX(-3deg); } }
+    .art .seal { opacity: 0; transform-box: fill-box; transform-origin: center; }
+    .art.sealed .seal { animation: seal .5s cubic-bezier(.2,1.6,.4,1) both; }
+    @keyframes seal { 0% { transform: scale(2.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+    /* the juror file at the end */
+    .file { font-family: var(--sans); position: relative; margin: 0 0 1.75rem; padding: 1.4rem 1.4rem 1.2rem; border-radius: .9rem; color: var(--text);
+      background: linear-gradient(180deg, #efe9df, #ddd3c4); box-shadow: 0 30px 60px -25px rgba(0,0,0,.9); transform: rotate(-1.2deg); overflow: hidden; }
+    .file .ft { font-family: var(--sans); padding-right: 6.5rem; font-weight: 750; font-stretch: 85%; font-size: .75rem; letter-spacing: .18em; color: #7d0b10; margin: 0 0 .6rem; }
+    .file .fn { font-family: var(--sans); font-weight: 850; font-stretch: 70%; font-size: 2rem; line-height: 1; margin: 0; padding-right: 6.5rem; }
+    .file dl { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 1rem 0 0; font-size: .98rem; }
+    .file dt { font-family: var(--sans); font-weight: 750; font-stretch: 88%; color: #7a6a66; }
+    .file dd { margin: 0; font-family: var(--serif); }
+    .file .stamp { font-family: var(--sans); position: absolute; right: 1rem; top: 1.6rem; transform: rotate(-12deg);
+      font-weight: 900; font-stretch: 70%; font-size: 1.8rem; letter-spacing: .04em; color: var(--verdict);
+      border: .12em solid var(--verdict); border-radius: .2em; padding: 0 .3em; opacity: .9; }
+    .done.on .stamp { animation: slam .55s cubic-bezier(.2,1.6,.4,1) .45s both; }
+    @keyframes slam { 0% { transform: rotate(-12deg) scale(3); opacity: 0; } 100% { transform: rotate(-12deg) scale(1); opacity: .9; } }
     .done h1 { color: var(--heat); }
+
     .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-    @media (prefers-reduced-motion: reduce) { .step.on, .bar i { animation: none; transition: none; } }
+    @media (min-height: 860px) and (min-width: 700px) { .art svg { max-height: 290px; } }
+    @media (prefers-reduced-motion: reduce) { html:not(.heat-on) .art *, html:not(.heat-on) .stamp { animation: none !important; } }
   </style>
 </head>
 <body>
   <div class="shell">
     <div class="wrap">
-      <div class="top">
-        <span class="brand">Hung Jury</span>
-      </div>
+      <div class="top"><span class="brand">Hung Jury</span><span class="step-no" id="stepno"></span></div>
       <div class="bar" aria-hidden="true"><i id="bar"></i></div>
     </div>
 
-    <form class="stage wrap" id="form" novalidate autocomplete="on">
+    <form id="form" novalidate autocomplete="on">
+      <div class="stage">
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 
       <section class="step on" data-step="intro">
+        <figure class="art noir-art" data-art="table"></figure>
         <p class="kicker">A seat at the table</p>
-        <h1>Small table.<br>One hard question.<br>Pick a side.</h1>
-        <p class="lede">The night is only as good as the people sitting at it, so seats go through four questions. Two minutes, tops.</p>
+        <h1>Eight chairs.<br>One question.<br>Pick a side.</h1>
+        <p class="lede">The night is only as good as the people sitting at it, so every seat starts with a few questions. Three minutes, tops.</p>
         <p class="fine">Closes Sunday 6 Dec, 11:59pm.</p>
       </section>
 
       <section class="step" data-step="name">
-        <p class="kicker">01 / 04</p>
+        <figure class="art noir-art" data-art="card"></figure>
         <h2><label for="name">Full name.</label></h2>
-        <input class="field" id="name" name="name" type="text" autocomplete="name" autocapitalize="words" placeholder="First and last" maxlength="80">
+        <input class="field" id="name" name="name" type="text" autocomplete="name" autocapitalize="words" placeholder="First and last" maxlength="60">
       </section>
 
       <section class="step" data-step="age">
-        <p class="kicker">02 / 04</p>
+        <figure class="art noir-art" data-art="card"></figure>
         <h2><label for="age">Age.</label></h2>
         <input class="field" id="age" name="age" type="number" inputmode="numeric" min="16" max="99" placeholder="Just the number">
       </section>
 
+      <section class="step" data-step="trade">
+        <figure class="art noir-art" data-art="card"></figure>
+        <h2><label for="trade">What do you do?</label></h2>
+        <p class="hint">Work, study, whatever takes up your days.</p>
+        <input class="field" id="trade" name="trade" type="text" placeholder="e.g. nurse, uni student, chef" maxlength="80">
+      </section>
+
       <section class="step" data-step="side">
-        <p class="kicker">03 / 04</p>
+        <figure class="art tall noir-art sides-art" data-noir="sides" id="sides-art"></figure>
         <h2>Respected or liked?</h2>
         <p class="hint">You only get one.</p>
         <div class="pick" id="pick" role="group" aria-label="Respected or liked">
           <button type="button" aria-pressed="false" data-v="Respected">Respected</button>
           <button type="button" aria-pressed="false" data-v="Liked">Liked</button>
         </div>
-        <label class="hint" for="why" style="display:block;margin-top:2rem">Why? A line or two. Your own reasoning, no quotes.</label>
-        <textarea class="field" id="why" name="why" maxlength="600" placeholder="Because&hellip;" style="margin-top:.75rem"></textarea>
+        <label class="hint" for="why" style="display:block;margin-top:1.25rem">Why? A line or two. Your own reasoning, no quotes.</label>
+        <textarea class="field" id="why" name="why" maxlength="600" placeholder="Because&hellip;" style="margin-top:.5rem"></textarea>
+      </section>
+
+      <section class="step" data-step="mind">
+        <figure class="art noir-art" data-art="scale" id="scale-art"></figure>
+        <h2><label for="mind">What would change your mind?</label></h2>
+        <p class="hint">An argument, an experience, a situation. What would flip you?</p>
+        <textarea class="field" id="mind" name="mind" maxlength="600" placeholder="If someone showed me&hellip;"></textarea>
+        <button class="chip" type="button" id="nothing" aria-pressed="false">Nothing would.</button>
+      </section>
+
+      <section class="step" data-step="venue">
+        <figure class="art noir-art" data-art="venue"></figure>
+        <h2><label for="venue">Know a quiet spot?</label><span class="opt">OPTIONAL</span></h2>
+        <p class="hint">Somewhere that can seat eight and lets you hear yourself think. Skip it if nothing comes to mind.</p>
+        <input class="field" id="venue" name="venue" type="text" placeholder="Name and suburb" maxlength="120">
       </section>
 
       <section class="step" data-step="phone">
-        <p class="kicker">04 / 04</p>
+        <figure class="art noir-art" data-art="envelope" id="env-art"></figure>
         <h2><label for="phone">WhatsApp number.</label></h2>
         <input class="field" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="04xx xxx xxx" maxlength="20">
         <p class="hint">Only used to add you to the group chat.</p>
       </section>
 
       <section class="step done" data-step="done">
-        <p class="kicker">Received</p>
+        <div class="file" id="file">
+          <span class="stamp">FILED</span>
+          <p class="ft">JUROR FILE &middot; HUNG JURY</p>
+          <p class="fn" id="f-name"></p>
+          <dl>
+            <dt>Age</dt><dd id="f-age"></dd>
+            <dt>Does</dt><dd id="f-trade"></dd>
+            <dt>Sides with</dt><dd id="f-side"></dd>
+          </dl>
+        </div>
         <h1>Got it.</h1>
         <p class="lede">If it&rsquo;s a fit, you&rsquo;ll hear from us on WhatsApp.</p>
       </section>
 
-      <div>
-        <p class="err" id="err" role="alert"></p>
-        <div class="nav-row" id="navrow">
-          <button class="btn prev" type="button" id="prev" hidden>Back</button>
-          <button class="btn go" type="submit" id="go">Take a seat</button>
-          <span class="keys" id="keys">press Enter &crarr;</span>
-        </div>
+      <p class="err" id="err" role="alert"></p>
+      </div>
+
+      <div class="nav-row" id="navrow">
+        <button class="btn prev" type="button" id="prev" hidden>Back</button>
+        <button class="btn go" type="submit" id="go">Take a seat</button>
+        <button class="btn skip" type="button" id="skip" hidden>Skip</button>
       </div>
     </form>
   </div>
 
+  <script src="js/noir.js?v=3"></script>
   <script>
   (function () {
-    /* Where answers go. The repo is public, so nothing personal is stored here:
-       answers are emailed privately via FormSubmit. Set ENDPOINT to the
-       formsubmit.co/ajax/... address (use the random alias once activated). */
+    /* Answers are emailed privately via FormSubmit. Nothing personal is stored in this public repo. */
     var ENDPOINT = "https://formsubmit.co/ajax/ravishsingh703@gmail.com";
-    var CLOSES = new Date("2026-12-07T00:00:00+08:00"); // Sunday 6 Dec 11:59pm Perth
+    var CLOSES = new Date("2026-12-07T00:00:00+08:00"); // Sunday 6 Dec, 11:59pm Perth
+    var AGE_CAP = 35;
+    var NOTHING = "Nothing would.";
 
     var $ = function (id) { return document.getElementById(id); };
     var steps = [].slice.call(document.querySelectorAll(".step"));
-    var form = $("form"), go = $("go"), prev = $("prev"), err = $("err");
-    var side = "", i = 0, sent = false;
-    var DONE_KEY = "hj-seat-sent";
+    var Q = ["name", "age", "trade", "side", "mind", "venue", "phone"];
+    var form = $("form"), go = $("go"), prev = $("prev"), skip = $("skip"), err = $("err");
+    var side = "", i = 0, sent = false, DONE_KEY = "hj-seat-sent";
+    var dev = location.search.indexOf("pass=juror8") > -1;
+    var calm = !!(window.HJ && window.HJ.calm);
+    var hover = window.matchMedia && matchMedia("(hover: hover)").matches;
 
+    /* ---------- the scenes ---------- */
+    function motes(n, x0, x1, y0, y1) {
+      var s = "";
+      for (var k = 0; k < n; k++) s += '<circle class="mote" cx="' + (x0 + Math.random() * (x1 - x0)).toFixed(0) + '" cy="' + (y0 + Math.random() * (y1 - y0)).toFixed(0) +
+        '" r="' + (0.8 + Math.random() * 1.4).toFixed(1) + '" style="animation-duration:' + (7 + Math.random() * 6).toFixed(1) + 's;animation-delay:-' + (Math.random() * 9).toFixed(1) + 's"/>';
+      return s;
+    }
+    function lamp(x, top, w, id) {
+      return '<g class="lamp-sway"><line x1="' + x + '" y1="0" x2="' + x + '" y2="' + top + '" stroke="#2a2a2a" stroke-width="3"/>' +
+        '<polygon class="cone" points="' + (x - 12) + ',' + (top + 16) + ' ' + (x + 12) + ',' + (top + 16) + ' ' + (x + w) + ',230 ' + (x - w) + ',230" fill="url(#' + id + ')"/>' +
+        '<path d="M' + (x - 16) + ' ' + (top + 16) + ' L' + (x - 10) + ' ' + top + ' H' + (x + 10) + ' L' + (x + 16) + ' ' + (top + 16) + 'Z" fill="#1a1a1a"/>' +
+        '<ellipse cx="' + x + '" cy="' + (top + 17) + '" rx="9" ry="3.5" fill="#fff1d6"/>' +
+        '<g fill="#fff1d6">' + motes(8, x - 60, x + 60, top + 30, 210) + '</g></g>';
+    }
+    function cone(id) { return '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1d6" stop-opacity=".5"/><stop offset="1" stop-color="#fff1d6" stop-opacity="0"/></linearGradient>'; }
+    function wall(id, c) { return '<radialGradient id="' + id + '" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="' + (c || "#7d0b10") + '"/><stop offset="1" stop-color="#050101"/></radialGradient>'; }
+    function chair(id) { return '<g id="' + id + '"><rect x="-13" y="-46" width="26" height="30" rx="4"/><rect x="-15" y="-18" width="30" height="7" rx="2"/><rect x="-13" y="-12" width="4" height="16"/><rect x="9" y="-12" width="4" height="16"/></g>'; }
+    var n = 0; function uid(p) { return p + (++n); }
+
+    var scenes = {
+      /* a long table, seven dark chairs and one glowing for you */
+      table: function () {
+        var w = uid("w"), c = uid("c"), ch = uid("ch"), back = "";
+        [110, 170, 230, 290].forEach(function (x) { back += '<use href="#' + ch + '" transform="translate(' + x + ' 128) scale(.8)" fill="#120203"/>'; });
+        return '<svg viewBox="0 0 400 230" role="img" aria-label="A long table under a hanging lamp: dark chairs, and one empty chair lit in amber.">' +
+          '<defs>' + chair(ch) + wall(w) + cone(c) + '</defs>' +
+          '<rect width="400" height="230" fill="url(#' + w + ')"/>' + back +
+          '<polygon points="80,132 320,132 372,196 28,196" fill="#170405"/><polygon points="80,132 320,132 324,137 76,137" fill="#e2231a" opacity=".55"/>' +
+          '<g fill="#ece8e2" opacity=".75"><ellipse cx="140" cy="160" rx="16" ry="5"/><ellipse cx="200" cy="160" rx="16" ry="5"/><ellipse cx="260" cy="160" rx="16" ry="5"/></g>' +
+          '<g fill="#0a0102"><use href="#' + ch + '" transform="translate(56 222) scale(1.05) rotate(-6)"/><use href="#' + ch + '" transform="translate(128 226) scale(1.1)"/><use href="#' + ch + '" transform="translate(272 226) scale(1.1)"/><use href="#' + ch + '" transform="translate(344 222) scale(1.05) rotate(6)"/></g>' +
+          '<g class="chair-me" fill="rgba(245,165,36,.14)" stroke="#f5a524" stroke-width="2.5"><use href="#' + ch + '" transform="translate(200 226) scale(1.15)"/></g>' +
+          lamp(200, 34, 120, c) + '</svg>';
+      },
+      /* a place card that fills in as you type */
+      card: function () {
+        var w = uid("w"), c = uid("c");
+        return '<svg viewBox="0 0 400 230" role="img" aria-label="A place card on the table, reserved for you.">' +
+          '<defs>' + wall(w) + cone(c) + '</defs>' +
+          '<rect width="400" height="230" fill="url(#' + w + ')"/>' +
+          '<rect y="168" width="400" height="62" fill="#140304"/><rect y="166" width="400" height="3" fill="#e2231a" opacity=".6"/>' +
+          lamp(200, 18, 115, c) +
+          '<ellipse cx="200" cy="188" rx="120" ry="9" fill="#000" opacity=".55"/>' +
+          '<polygon points="92,92 308,92 318,184 82,184" fill="#ece8e2"/><polygon points="92,92 308,92 307,98 93,98" fill="#cfc4b2"/>' +
+          '<text x="200" y="120" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-stretch="85%" font-size="10" letter-spacing="2.5" fill="#7d0b10">RESERVED FOR</text>' +
+          '<text class="pc-name" x="200" y="151" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="26" fill="#22060a">Your name</text>' +
+          '<text class="pc-meta" x="200" y="172" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="650" font-stretch="90%" font-size="11" fill="#7a6a66"></text>' +
+          '</svg>';
+      },
+      /* the scale: tilts to your side, levels out the more open you are */
+      scale: function () {
+        var w = uid("w");
+        function pan(x, label, col, cls) {
+          return '<g class="pan ' + cls + '" style="transform-box:view-box;transform-origin:' + x + 'px 80px">' +
+            '<line x1="' + x + '" y1="80" x2="' + (x - 22) + '" y2="138" stroke="#a87520" stroke-width="1.5"/><line x1="' + x + '" y1="80" x2="' + (x + 22) + '" y2="138" stroke="#a87520" stroke-width="1.5"/>' +
+            '<path d="M' + (x - 30) + ' 138 h60 q-4 16 -30 16 q-26 0 -30 -16z" fill="#c48a2c"/>' +
+            '<text x="' + x + '" y="176" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="900" font-stretch="70%" font-size="17" fill="' + col + '">' + label + '</text>' +
+            '<g class="lock"><path d="M' + (x - 8) + ' 124 v-6 a8 8 0 0 1 16 0 v6" fill="none" stroke="#ece8e2" stroke-width="3"/><rect x="' + (x - 12) + '" y="124" width="24" height="14" rx="2" fill="#ece8e2"/></g></g>';
+        }
+        return '<svg viewBox="0 0 400 230" role="img" aria-label="A brass balance scale. One pan holds Respected, the other Liked.">' +
+          '<defs>' + wall(w, "#4a0d13") + '</defs>' +
+          '<rect width="400" height="230" fill="url(#' + w + ')"/>' +
+          '<rect y="204" width="400" height="26" fill="#0d0203"/>' +
+          '<path d="M184 204 h32 l-7 -12 h-18z" fill="#2b1a0a"/><rect x="197" y="78" width="6" height="116" fill="#3a2410"/>' +
+          '<g class="beam" style="transform-box:view-box;transform-origin:200px 78px"><rect x="80" y="75" width="240" height="6" rx="3" fill="#c48a2c"/><circle cx="200" cy="78" r="7" fill="#f5a524"/>' +
+            pan(84, "Respected", "#e2231a", "pan-l") + pan(316, "Liked", "#f5a524", "pan-r") + '</g>' +
+          '<g fill="#fff1d6">' + motes(8, 120, 280, 20, 190) + '</g></svg>';
+      },
+      /* a quiet table for eight, from above, one candle */
+      venue: function () {
+        var w = uid("w"), g = uid("g"), plates = "";
+        for (var k = 0; k < 4; k++) {
+          var x = 131 + k * 46;
+          plates += '<rect x="' + (x - 11) + '" y="54" width="22" height="16" rx="5" fill="#0a0102"/><rect x="' + (x - 11) + '" y="170" width="22" height="16" rx="5" fill="#0a0102"/>' +
+            '<circle cx="' + x + '" cy="92" r="12" fill="#ece8e2" opacity=".85"/><circle cx="' + x + '" cy="148" r="12" fill="#ece8e2" opacity=".85"/>';
+        }
+        return '<svg viewBox="0 0 400 230" role="img" aria-label="A table for eight seen from above, lit by a single candle.">' +
+          '<defs>' + wall(w, "#3a0a0e") + '<radialGradient id="' + g + '" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f5a524" stop-opacity=".5"/><stop offset="1" stop-color="#f5a524" stop-opacity="0"/></radialGradient></defs>' +
+          '<rect width="400" height="230" fill="url(#' + w + ')"/>' +
+          '<rect x="104" y="74" width="192" height="92" rx="10" fill="#1a0506" stroke="#e2231a" stroke-opacity=".45"/>' + plates +
+          '<circle cx="200" cy="120" r="72" fill="url(#' + g + ')"/>' +
+          '<rect x="196" y="114" width="8" height="14" rx="2" fill="#ece8e2"/><path class="candle" d="M200 98 q6 8 0 15 q-6 -7 0 -15z" fill="#f5a524"/>' +
+          '<text x="200" y="214" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="14" fill="rgba(255,255,255,.55)">quiet enough to hear yourself think</text>' +
+          '</svg>';
+      },
+      /* an envelope that gets a wax seal when you send */
+      envelope: function () {
+        var w = uid("w"), c = uid("c");
+        return '<svg viewBox="0 0 400 230" role="img" aria-label="An envelope on a dark desk, waiting for its red wax seal.">' +
+          '<defs>' + wall(w) + cone(c) + '</defs>' +
+          '<rect width="400" height="230" fill="url(#' + w + ')"/>' +
+          '<rect y="182" width="400" height="48" fill="#120304"/>' +
+          lamp(200, 12, 120, c) +
+          '<g transform="rotate(-4 200 140)"><rect x="110" y="88" width="180" height="104" rx="4" fill="#ece8e2"/>' +
+          '<path d="M110 88 l90 58 l90 -58" fill="none" stroke="#bfb29b" stroke-width="2"/>' +
+          '<text x="124" y="182" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="12" fill="#6c5f4b">For the host. Private.</text>' +
+          '<g class="seal"><circle cx="200" cy="146" r="17" fill="#b3120f"/><circle cx="200" cy="146" r="12" fill="none" stroke="#7d0b10" stroke-width="2"/>' +
+          '<text x="200" y="151" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="900" font-stretch="70%" font-size="13" fill="#ece8e2">HJ</text></g></g>' +
+          '</svg>';
+      }
+    };
+    [].forEach.call(document.querySelectorAll("[data-art]"), function (el) { el.innerHTML = scenes[el.getAttribute("data-art")](); });
+
+    /* ---------- live updates ---------- */
+    function cards() {
+      var nm = $("name").value.trim(), a = $("age").value.trim(), t = $("trade").value.trim();
+      [].forEach.call(document.querySelectorAll(".pc-name"), function (el) { el.textContent = nm || "Your name"; });
+      var meta = [a ? "Age " + a : "", t.length > 34 ? t.slice(0, 33) + "…" : t].filter(Boolean).join("  ·  ");
+      [].forEach.call(document.querySelectorAll(".pc-meta"), function (el) { el.textContent = meta; });
+    }
+    ["name", "age", "trade"].forEach(function (id) { $(id).addEventListener("input", cards); });
+
+    var sa = $("sides-art"), sc = $("scale-art");
+    function tilt() {
+      var v = $("mind").value.trim(), locked = v === NOTHING, sign = side === "Liked" ? 1 : -1;
+      var deg = locked ? 16 : Math.max(2, 14 - v.length / 10);
+      sc.querySelector(".beam").style.transform = "rotate(" + (sign * deg) + "deg)";
+      [].forEach.call(sc.querySelectorAll(".pan"), function (p) { p.style.transform = "rotate(" + (-sign * deg) + "deg)"; });
+      sc.classList.toggle("locked", locked);
+      sc.querySelector(".pan-l .lock").style.display = side === "Liked" ? "none" : "";
+      sc.querySelector(".pan-r .lock").style.display = side === "Liked" ? "" : "none";
+      $("nothing").setAttribute("aria-pressed", locked ? "true" : "false");
+    }
+    $("mind").addEventListener("input", tilt);
+    $("nothing").addEventListener("click", function () {
+      $("mind").value = $("mind").value.trim() === NOTHING ? "" : NOTHING;
+      tilt(); err.textContent = "";
+    });
+
+    $("pick").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      side = b.dataset.v;
+      [].forEach.call(this.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      sa.classList.remove("side-Respected", "side-Liked"); sa.classList.add("side-" + side);
+      if (window.HJ && HJ.spray) {
+        var r = b.getBoundingClientRect();
+        HJ.spray(document.body, r.left + r.width / 2 + scrollX, r.top + scrollY, { n: 16, up: true, colors: side === "Liked" ? ["#f5a524", "#ffd27a", "#ff9d2e"] : ["#e2231a", "#b3120f", "#ff6a5a"] });
+      }
+      err.textContent = "";
+      if (!$("why").value && hover) setTimeout(function () { $("why").focus(); }, 80);
+    });
+
+    /* ---------- flow ---------- */
     var checks = {
       name: function () {
-        var v = $("name").value.trim().replace(/\s+/g, " ");
-        $("name").value = v;
+        var v = $("name").value.trim().replace(/\s+/g, " "); $("name").value = v; cards();
         return v.split(" ").length >= 2 ? "" : "First and last name.";
       },
-      age: function () {
-        var n = parseInt($("age").value, 10);
-        return n >= 16 && n <= 99 ? "" : "Just your age as a number.";
-      },
+      age: function () { var a = parseInt($("age").value, 10); return a >= 16 && a <= 99 ? "" : "Just your age as a number."; },
+      trade: function () { return $("trade").value.trim().length >= 2 ? "" : "A few words is plenty."; },
       side: function () {
         if (!side) return "Pick one. That's the whole point.";
         return $("why").value.trim().length >= 8 ? "" : "Give us at least a line on why.";
       },
-      phone: function () {
-        var d = $("phone").value.replace(/[^\d+]/g, "");
-        return d.replace(/\D/g, "").length >= 9 ? "" : "Check the number.";
-      }
+      mind: function () { return $("mind").value.trim().length >= 3 ? "" : "Tell us what would flip you, or own it: nothing would."; },
+      phone: function () { return $("phone").value.replace(/\D/g, "").length >= 9 ? "" : "Check the number."; }
     };
 
-    function show(n, backwards) {
+    function show(to, backwards) {
       steps[i].classList.remove("on", "back");
-      i = n;
-      var s = steps[i];
+      i = to;
+      var s = steps[i], key = s.dataset.step, q = Q.indexOf(key);
       s.classList.toggle("back", !!backwards);
       s.classList.add("on");
-      var key = s.dataset.step;
-      var q = ["name", "age", "side", "phone"].indexOf(key);
-      
-      $("bar").style.width = key === "done" ? "100%" : (q >= 0 ? (q / 4) * 100 + "%" : "0");
+      $("stepno").textContent = q >= 0 ? "0" + (q + 1) + " / 0" + Q.length : "";
+      $("bar").style.width = key === "done" ? "100%" : (q >= 0 ? (q / Q.length) * 100 + "%" : "0");
       prev.hidden = q <= 0;
-      go.textContent = key === "intro" ? "Take a seat" : key === "phone" ? "Send it" : "Next";
+      skip.hidden = key !== "venue";
+      go.textContent = key === "intro" ? "Take a seat" : key === "phone" ? "Seal it" : "Next";
       $("navrow").hidden = key === "done";
-      $("keys").hidden = key === "side";
       err.textContent = "";
+      if (key === "mind") tilt();
+      window.scrollTo(0, 0);
       var f = s.querySelector("input:not(.hp), textarea");
-      if (f && key !== "side" && window.matchMedia("(hover: hover)").matches) setTimeout(function () { f.focus(); }, 60);
-    }
-
-    function closed() {
-      steps[0].querySelector("h1").innerHTML = "This round&rsquo;s closed.";
-      steps[0].querySelector(".lede").textContent = "Seats for this round have been filled. Ask the person who sent you the link about the next one.";
-      steps[0].querySelector(".fine").hidden = true;
-      $("navrow").hidden = true;
+      if (f && hover && key !== "side" && key !== "mind") setTimeout(function () { f.focus(); }, 60);
     }
 
     function fail(key, msg) {
       err.textContent = msg;
       var el = key === "side" ? (side ? $("why") : $("pick")) : $(key);
-      el.classList.add("bad");
-      setTimeout(function () { el.classList.remove("bad"); }, 1600);
+      el.classList.add("bad"); setTimeout(function () { el.classList.remove("bad"); }, 1600);
+    }
+
+    function flags() {
+      var f = [], a = parseInt($("age").value, 10);
+      if (a > AGE_CAP) f.push("Over " + AGE_CAP);
+      if ($("mind").value.trim() === NOTHING) f.push("Says nothing would change their mind");
+      return f.join(" | ") || "None";
+    }
+
+    function finish() {
+      $("f-name").textContent = $("name").value.trim();
+      $("f-age").textContent = $("age").value.trim();
+      $("f-trade").textContent = $("trade").value.trim();
+      $("f-side").textContent = side;
+      show(steps.length - 1);
+      if (window.HJ && HJ.spray) setTimeout(function () {
+        var r = document.querySelector(".stamp").getBoundingClientRect();
+        HJ.spray(document.body, r.left + r.width / 2 + scrollX, r.top + r.height / 2 + scrollY, { n: 22, spread: 110 });
+      }, 750);
     }
 
     function submit() {
       if (sent) return;
-      if (form._honey.value) { show(steps.length - 1); return; }
-      if (!ENDPOINT) { err.textContent = "Form isn't switched on yet. Message whoever sent you the link."; return; }
-      go.disabled = true; go.textContent = "Sending…";
+      if (form._honey.value) { finish(); return; }
+      go.disabled = true; go.textContent = "Sealing…";
+      $("env-art").classList.add("sealed");
       var body = {
-        _subject: "Hung Jury seat: " + $("name").value.trim(),
+        _subject: "Hung Jury seat: " + $("name").value.trim() + ", " + $("age").value.trim(),
         _template: "table",
         _captcha: "false",
+        "Flags": flags(),
         "Full name": $("name").value.trim(),
         "Age": $("age").value.trim(),
+        "What they do": $("trade").value.trim(),
         "Respected or liked": side,
         "Why": $("why").value.trim(),
+        "What would change their mind": $("mind").value.trim(),
+        "Venue suggestion": $("venue").value.trim() || "-",
         "WhatsApp": $("phone").value.trim(),
         "Sent": new Date().toLocaleString("en-AU", { timeZone: "Australia/Perth" })
       };
-      var gas = ENDPOINT.indexOf("script.google.com") > -1;
-      if (gas) body = { name: body["Full name"], age: body.Age, side: side, why: body.Why, phone: body.WhatsApp };
-      fetch(ENDPOINT, gas ? {
-        method: "POST", body: JSON.stringify(body)   /* text/plain: no CORS preflight for Apps Script */
-      } : {
+      fetch(ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(body)
       }).then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== "true") throw 0; }); })
         .then(function () {
           sent = true;
-          try { localStorage.setItem(DONE_KEY, "1"); } catch (e) {}
-          show(steps.length - 1);
+          try { if (!dev) localStorage.setItem(DONE_KEY, "1"); } catch (e) {}
+          setTimeout(finish, calm ? 0 : 700);
         })
         .catch(function () {
-          go.disabled = false; go.textContent = "Send it";
+          go.disabled = false; go.textContent = "Seal it";
+          $("env-art").classList.remove("sealed");
           err.textContent = "Didn't go through. Check your connection and try again.";
         });
     }
-
-    $("pick").addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
-      side = b.dataset.v;
-      [].forEach.call(this.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      err.textContent = "";
-      if (!$("why").value) setTimeout(function () { $("why").focus(); }, 80);
-    });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -263,18 +486,27 @@
       if (checks[key]) { var m = checks[key](); if (m) { fail(key, m); return; } }
       if (key === "phone") submit(); else show(i + 1);
     });
-
-    $("why").addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); form.requestSubmit(); }
+    [$("why"), $("mind")].forEach(function (t) {
+      t.addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); form.requestSubmit(); } });
     });
     prev.addEventListener("click", function () { if (i > 0) show(i - 1, true); });
+    skip.addEventListener("click", function () { $("venue").value = ""; show(i + 1); });
 
+    /* ---------- start ---------- */
     var done = false;
     try { done = localStorage.getItem(DONE_KEY) === "1"; } catch (e) {}
-    if (location.search.indexOf("pass=juror8") > -1) done = false;
-    if (done) { show(steps.length - 1); steps[i].querySelector(".lede").textContent = "You've already sent yours. If it's a fit, you'll hear from us on WhatsApp."; }
-    else if (new Date() > CLOSES && location.search.indexOf("pass=juror8") < 0) closed();
-    else show(0);
+    if (dev) done = false;
+    if (done) {
+      show(steps.length - 1);
+      $("file").hidden = true;
+      steps[i].querySelector(".lede").textContent = "You've already sent yours. If it's a fit, you'll hear from us on WhatsApp.";
+    } else if (new Date() > CLOSES && !dev) {
+      var s0 = steps[0];
+      s0.querySelector("h1").innerHTML = "This round&rsquo;s closed.";
+      s0.querySelector(".lede").textContent = "Seats for this round have been filled. Ask the person who sent you the link about the next one.";
+      s0.querySelector(".fine").hidden = true;
+      $("navrow").hidden = true;
+    } else show(0);
   })();
   </script>
 </body>
