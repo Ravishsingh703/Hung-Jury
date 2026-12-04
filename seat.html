@@ -229,7 +229,11 @@
         "WhatsApp": $("phone").value.trim(),
         "Sent": new Date().toLocaleString("en-AU", { timeZone: "Australia/Perth" })
       };
-      fetch(ENDPOINT, {
+      var gas = ENDPOINT.indexOf("script.google.com") > -1;
+      if (gas) body = { name: body["Full name"], age: body.Age, side: side, why: body.Why, phone: body.WhatsApp };
+      fetch(ENDPOINT, gas ? {
+        method: "POST", body: JSON.stringify(body)   /* text/plain: no CORS preflight for Apps Script */
+      } : {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(body)
