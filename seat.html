@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#22060a">
+  <title>Hung Jury: A seat at the table</title>
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=5">
+  <style>
+    body {
+      min-height: 100svh; color: #fff;
+      background:
+        radial-gradient(55% 45% at 88% 6%, rgba(255,77,28,.42), transparent 70%),
+        radial-gradient(50% 40% at 6% 100%, rgba(245,165,36,.18), transparent 70%),
+        linear-gradient(180deg, #2a0609, var(--night) 60%);
+    }
+    .shell { min-height: 100svh; display: flex; flex-direction: column; padding: 1.5rem 0 2rem; }
+    .shell > .wrap { width: 100%; max-width: 40rem; }
+    .top { display: flex; align-items: center; justify-content: space-between; }
+    .brand { font-weight: 800; font-stretch: 80%; font-size: 1.15rem; text-decoration: none; }
+    .count { font-weight: 700; font-stretch: 85%; font-size: .95rem; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
+    .bar { height: 3px; margin-top: 1rem; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--heat); transition: width .6s var(--ease); }
+
+    .stage { flex: 1; display: grid; align-items: center; padding: 3rem 1.5rem 2rem; }
+    .step { display: none; }
+    .step.on { display: block; animation: rise .55s var(--ease) both; }
+    .step.back { animation-name: fall; }
+    @keyframes fall { from { opacity: 0; transform: translateY(-.25em); } to { opacity: 1; transform: none; } }
+
+    .kicker { margin: 0 0 1rem; font-weight: 750; font-stretch: 85%; font-size: .9rem; letter-spacing: .14em; text-transform: uppercase; color: var(--heat); }
+    h1, h2 { margin: 0; font-weight: 850; font-stretch: 68%; line-height: .95; letter-spacing: -.01em; }
+    h1 { font-size: clamp(3.2rem, 14vw, 5.6rem); }
+    h2 { font-size: clamp(2.3rem, 9vw, 3.6rem); }
+    .lede { font-family: var(--serif); font-size: clamp(1.2rem, 4.4vw, 1.45rem); line-height: 1.4; color: rgba(255,255,255,.85); margin: 1.25rem 0 0; max-width: 30rem; }
+    .hint { font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: rgba(255,255,255,.6); margin: .9rem 0 0; }
+    .fine { margin: 1.75rem 0 0; font-size: .95rem; color: rgba(255,255,255,.55); }
+
+    .field {
+      display: block; width: 100%; margin-top: 2rem;
+      background: transparent; color: #fff; border: 0; border-bottom: 2px solid rgba(255,255,255,.35);
+      border-radius: 0; padding: .4rem 0 .6rem;
+      font-family: var(--serif); font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.3;
+      transition: border-color .25s var(--ease);
+      -moz-appearance: textfield;
+    }
+    .field::-webkit-outer-spin-button, .field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .field::placeholder { color: rgba(255,255,255,.28); }
+    .field:focus { outline: none; border-color: var(--heat); }
+    textarea.field { resize: none; min-height: 7.5rem; font-size: clamp(1.2rem, 4.6vw, 1.4rem); }
+    .field.bad { border-color: var(--ember); }
+
+    .pick { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 2rem; }
+    .pick button {
+      border: 0; cursor: pointer; border-radius: .9rem; padding: 1.3rem 1rem;
+      background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18);
+      color: #fff; font-family: var(--sans); font-weight: 850; font-stretch: 70%; font-size: clamp(1.6rem, 6.5vw, 2.1rem);
+      transition: background .25s var(--ease), box-shadow .25s var(--ease), color .25s var(--ease), transform .2s var(--ease);
+    }
+    .pick button:hover { transform: translateY(-2px); }
+    .pick button[aria-pressed="true"] { background: var(--heat); color: var(--night); box-shadow: none; }
+    .pick.bad button { box-shadow: inset 0 0 0 1.5px var(--ember); }
+
+    .err { min-height: 1.5em; margin: .9rem 0 0; font-weight: 650; font-stretch: 90%; color: #ff8a6b; }
+
+    .nav-row { display: flex; align-items: center; gap: 1rem; }
+    .go { background: #fff; color: var(--night); padding: .95rem 2rem; font-size: 1.1rem; }
+    .go:hover { box-shadow: 0 0 0 4px rgba(245,165,36,.45); }
+    .go[disabled] { opacity: .55; pointer-events: none; }
+    .prev { background: transparent; color: rgba(255,255,255,.7); padding: .95rem .5rem; font-size: 1rem; font-weight: 700; }
+    .prev:hover { color: #fff; transform: none; }
+    .keys { margin-left: auto; font-size: .85rem; color: rgba(255,255,255,.4); }
+    @media (hover: none) { .keys { display: none; } }
+
+    .done h1 { color: var(--heat); }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    @media (prefers-reduced-motion: reduce) { .step.on, .bar i { animation: none; transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="wrap">
+      <div class="top">
+        <span class="brand">Hung Jury</span>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    </div>
+
+    <form class="stage wrap" id="form" novalidate autocomplete="on">
+      <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <section class="step on" data-step="intro">
+        <p class="kicker">A seat at the table</p>
+        <h1>Small table.<br>One hard question.<br>Pick a side.</h1>
+        <p class="lede">The night is only as good as the people sitting at it, so seats go through four questions. Two minutes, tops.</p>
+        <p class="fine">Closes Sunday 6 Dec, 11:59pm.</p>
+      </section>
+
+      <section class="step" data-step="name">
+        <p class="kicker">01 / 04</p>
+        <h2><label for="name">Full name.</label></h2>
+        <input class="field" id="name" name="name" type="text" autocomplete="name" autocapitalize="words" placeholder="First and last" maxlength="80">
+      </section>
+
+      <section class="step" data-step="age">
+        <p class="kicker">02 / 04</p>
+        <h2><label for="age">Age.</label></h2>
+        <input class="field" id="age" name="age" type="number" inputmode="numeric" min="16" max="99" placeholder="Just the number">
+      </section>
+
+      <section class="step" data-step="side">
+        <p class="kicker">03 / 04</p>
+        <h2>Respected or liked?</h2>
+        <p class="hint">You only get one.</p>
+        <div class="pick" id="pick" role="group" aria-label="Respected or liked">
+          <button type="button" aria-pressed="false" data-v="Respected">Respected</button>
+          <button type="button" aria-pressed="false" data-v="Liked">Liked</button>
+        </div>
+        <label class="hint" for="why" style="display:block;margin-top:2rem">Why? A line or two. Your own reasoning, no quotes.</label>
+        <textarea class="field" id="why" name="why" maxlength="600" placeholder="Because&hellip;" style="margin-top:.75rem"></textarea>
+      </section>
+
+      <section class="step" data-step="phone">
+        <p class="kicker">04 / 04</p>
+        <h2><label for="phone">WhatsApp number.</label></h2>
+        <input class="field" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="04xx xxx xxx" maxlength="20">
+        <p class="hint">Only used to add you to the group chat.</p>
+      </section>
+
+      <section class="step done" data-step="done">
+        <p class="kicker">Received</p>
+        <h1>Got it.</h1>
+        <p class="lede">If it&rsquo;s a fit, you&rsquo;ll hear from us on WhatsApp.</p>
+      </section>
+
+      <div>
+        <p class="err" id="err" role="alert"></p>
+        <div class="nav-row" id="navrow">
+          <button class="btn prev" type="button" id="prev" hidden>Back</button>
+          <button class="btn go" type="submit" id="go">Take a seat</button>
+          <span class="keys" id="keys">press Enter &crarr;</span>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+  (function () {
+    /* Where answers go. The repo is public, so nothing personal is stored here:
+       answers are emailed privately via FormSubmit. Set ENDPOINT to the
+       formsubmit.co/ajax/... address (use the random alias once activated). */
+    var ENDPOINT = "";
+    var CLOSES = new Date("2026-12-07T00:00:00+08:00"); // Sunday 6 Dec 11:59pm Perth
+
+    var $ = function (id) { return document.getElementById(id); };
+    var steps = [].slice.call(document.querySelectorAll(".step"));
+    var form = $("form"), go = $("go"), prev = $("prev"), err = $("err");
+    var side = "", i = 0, sent = false;
+    var DONE_KEY = "hj-seat-sent";
+
+    var checks = {
+      name: function () {
+        var v = $("name").value.trim().replace(/\s+/g, " ");
+        $("name").value = v;
+        return v.split(" ").length >= 2 ? "" : "First and last name.";
+      },
+      age: function () {
+        var n = parseInt($("age").value, 10);
+        return n >= 16 && n <= 99 ? "" : "Just your age as a number.";
+      },
+      side: function () {
+        if (!side) return "Pick one. That's the whole point.";
+        return $("why").value.trim().length >= 8 ? "" : "Give us at least a line on why.";
+      },
+      phone: function () {
+        var d = $("phone").value.replace(/[^\d+]/g, "");
+        return d.replace(/\D/g, "").length >= 9 ? "" : "Check the number.";
+      }
+    };
+
+    function show(n, backwards) {
+      steps[i].classList.remove("on", "back");
+      i = n;
+      var s = steps[i];
+      s.classList.toggle("back", !!backwards);
+      s.classList.add("on");
+      var key = s.dataset.step;
+      var q = ["name", "age", "side", "phone"].indexOf(key);
+      
+      $("bar").style.width = key === "done" ? "100%" : (q >= 0 ? (q / 4) * 100 + "%" : "0");
+      prev.hidden = q <= 0;
+      go.textContent = key === "intro" ? "Take a seat" : key === "phone" ? "Send it" : "Next";
+      $("navrow").hidden = key === "done";
+      $("keys").hidden = key === "side";
+      err.textContent = "";
+      var f = s.querySelector("input:not(.hp), textarea");
+      if (f && key !== "side" && window.matchMedia("(hover: hover)").matches) setTimeout(function () { f.focus(); }, 60);
+    }
+
+    function closed() {
+      steps[0].querySelector("h1").innerHTML = "This round&rsquo;s closed.";
+      steps[0].querySelector(".lede").textContent = "Seats for this round have been filled. Ask the person who sent you the link about the next one.";
+      steps[0].querySelector(".fine").hidden = true;
+      $("navrow").hidden = true;
+    }
+
+    function fail(key, msg) {
+      err.textContent = msg;
+      var el = key === "side" ? (side ? $("why") : $("pick")) : $(key);
+      el.classList.add("bad");
+      setTimeout(function () { el.classList.remove("bad"); }, 1600);
+    }
+
+    function submit() {
+      if (sent) return;
+      if (form._honey.value) { show(steps.length - 1); return; }
+      if (!ENDPOINT) { err.textContent = "Form isn't switched on yet. Message whoever sent you the link."; return; }
+      go.disabled = true; go.textContent = "Sending…";
+      var body = {
+        _subject: "Hung Jury seat: " + $("name").value.trim(),
+        _template: "table",
+        _captcha: "false",
+        "Full name": $("name").value.trim(),
+        "Age": $("age").value.trim(),
+        "Respected or liked": side,
+        "Why": $("why").value.trim(),
+        "WhatsApp": $("phone").value.trim(),
+        "Sent": new Date().toLocaleString("en-AU", { timeZone: "Australia/Perth" })
+      };
+      fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(body)
+      }).then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== "true") throw 0; }); })
+        .then(function () {
+          sent = true;
+          try { localStorage.setItem(DONE_KEY, "1"); } catch (e) {}
+          show(steps.length - 1);
+        })
+        .catch(function () {
+          go.disabled = false; go.textContent = "Send it";
+          err.textContent = "Didn't go through. Check your connection and try again.";
+        });
+    }
+
+    $("pick").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      side = b.dataset.v;
+      [].forEach.call(this.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      err.textContent = "";
+      if (!$("why").value) setTimeout(function () { $("why").focus(); }, 80);
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var key = steps[i].dataset.step;
+      if (checks[key]) { var m = checks[key](); if (m) { fail(key, m); return; } }
+      if (key === "phone") submit(); else show(i + 1);
+    });
+
+    $("why").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); form.requestSubmit(); }
+    });
+    prev.addEventListener("click", function () { if (i > 0) show(i - 1, true); });
+
+    var done = false;
+    try { done = localStorage.getItem(DONE_KEY) === "1"; } catch (e) {}
+    if (location.search.indexOf("pass=juror8") > -1) done = false;
+    if (done) { show(steps.length - 1); steps[i].querySelector(".lede").textContent = "You've already sent yours. If it's a fit, you'll hear from us on WhatsApp."; }
+    else if (new Date() > CLOSES && location.search.indexOf("pass=juror8") < 0) closed();
+    else show(0);
+  })();
+  </script>
+</body>
+</html>
