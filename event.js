@@ -8,7 +8,7 @@
 */
 window.EVENT = {
   session: 1,
-  dateline: "Perth, Thursday 10 December 2026",
+  dateline: "Perth, date to be decided",
 
   // The topic in plain words, shown small above the headline.
   topic: "Respected or liked?",
@@ -52,11 +52,11 @@ window.EVENT = {
   ],
 
   // The night. `day` is shown huge, `time` under it, then the small print.
-  day: "Thursday 10 December",
-  time: "6pm. The door closes once we start.",
+  day: "Date to be decided",
+  time: "Seats are being picked now. The table hears first.",
   smallPrint: ["Venue in the group chat.", "Order your own, pay your own.", "Done by 9."],
 
-  unsealAt: "2026-12-10T21:00:00+08:00",
+  unsealAt: "",  // leave empty until the date is set: the countdown hides and the envelope stays sealed
 
   // Next session's topic poll. Votes are counted by Abacus (free, no account).
   // Change `id` for every new poll so the counts start from zero.

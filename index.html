@@ -168,7 +168,7 @@
     $("sess").textContent = E.session;
     $("sess").setAttribute("aria-label", "Session " + E.session);
     E.brief.forEach(function (p) { $("brief").appendChild(el("p", "say reveal", p)); });
-    $("day").textContent = E.day + ".";
+    $("day").textContent = E.day.replace(/\.$/, "") + ".";
     $("time").textContent = E.time;
     E.smallPrint.forEach(function (t) { $("small").appendChild(el("li", null, t)); });
 
@@ -185,12 +185,13 @@
 
 
     /* ---- The sealed envelope ---- */
-    var unseal = new Date(E.unsealAt).getTime();
+    var tbd = !E.unsealAt;
+    var unseal = tbd ? Infinity : new Date(E.unsealAt).getTime();
     var dev = /[?&]pass=juror8(&|$)/.test(location.search);
     var S = E.sides;
     var env = $("env"), envWrap = $("env-wrap"), stamper = $("stamper");
     var fmt = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Perth", weekday: "long", hour: "numeric", minute: "2-digit" });
-    $("addr").textContent = "For the jury. Not before " + fmt.format(unseal).replace(":00", "") + ".";
+    $("addr").textContent = tbd ? "For the jury. Not before the last word." : "For the jury. Not before " + fmt.format(unseal).replace(":00", "") + ".";
     $("letter-h").textContent = "Case closed.";
     $("letter-p").textContent = "Session " + String(E.session).padStart(2, "0") + ": " + E.topic;
     function isOpen() { return dev || Date.now() >= unseal; }
@@ -243,7 +244,7 @@
     }
     function renderSealed() {
       $("sealed-say").textContent = "Reading list and what the internet thinks. You walk in with only your own head.";
-      $("clock").hidden = false;
+      $("clock").hidden = tbd;
       env.setAttribute("role", "button"); env.setAttribute("tabindex", "0");
       env.setAttribute("aria-label", "Sealed envelope. Opens after the night.");
       env.addEventListener("click", tease);
@@ -315,7 +316,7 @@
       eio.observe(env);
     } else onSeen();
 
-    if (isOpen()) renderOpen(); else { renderSealed(); tick(); }
+    if (isOpen()) renderOpen(); else { renderSealed(); if (!tbd) tick(); }
   })();
   </script>
 </body>
